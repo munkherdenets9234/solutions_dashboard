@@ -103,3 +103,18 @@ export async function disconnectGoogle(): Promise<GoogleActionState> {
   revalidatePath('/settings')
   return {}
 }
+
+// Saves (or, with an empty string, clears) the Google place id. Independent of
+// the OAuth connection.
+export async function saveGooglePlaceId(placeId: string): Promise<GoogleActionState> {
+  try {
+    const token = await adminToken()
+    await apiPut('/admin/integrations/google/place', { place_id: placeId.trim() }, token)
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 422) return { error: 'That does not look like a valid Google place ID.' }
+    return { error: GENERIC }
+  }
+  revalidatePath('/settings')
+  revalidatePath('/reviews')
+  return { message: 'Saved.' }
+}
