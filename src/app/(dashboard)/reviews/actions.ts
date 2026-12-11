@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { apiPost, apiPostForm, apiPut, apiDelete, ApiError } from '@/lib/api/client'
+import { apiPatch, apiPost, apiPostForm, apiPut, apiDelete, ApiError } from '@/lib/api/client'
 import { requireToken } from '@/lib/auth/session'
 import type { Review, LocaleMap, Customer } from '@/lib/types'
 
@@ -29,6 +29,7 @@ function bodyFromForm(formData: FormData) {
   const relatedCustomer = String(formData.get('related_customer') ?? '').trim()
   const relatedTour = String(formData.get('related_tour') ?? '').trim()
   const relatedPartner = String(formData.get('related_partner') ?? '').trim()
+  const source = String(formData.get('source') ?? '').trim()
 
   return {
     star: Number(formData.get('star') ?? 0),
@@ -36,6 +37,9 @@ function bodyFromForm(formData: FormData) {
     related_customer: relatedCustomer || undefined,
     related_tour: relatedTour || undefined,
     related_partner: relatedPartner || undefined,
+    // Absent for Google reviews (read-only badge, no select); the server
+    // rejects 'google' so it is never sent.
+    source: source || undefined,
   }
 }
 
@@ -109,8 +113,12 @@ export async function createReviewAction(_prevState: FormState, formData: FormDa
 
 export async function updateReviewAction(id: string, _prevState: FormState, formData: FormData): Promise<FormState> {
   const token = await requireToken()
-  const body = bodyFromForm(formData)
-  if (body.star < 1 || body.star > 5) return { error: 'Star rating must be between 1 and 5.' }
+  // A Google review's rating, text, customer and source belong to the sync
+  // (the server rejects changes), so only the tour and partner are sent.
+  const googleLocked = formData.get('google_locked') === '1'
+  const full = bodyFromForm(formData)
+  const body = googleLocked ? { related_tour: full.related_tour, related_partner: full.related_partner } : full
+  if (!googleLocked && (full.star < 1 || full.star > 5)) return { error: 'Star rating must be between 1 and 5.' }
 
   try {
     await apiPut<Review>(`/admin/reviews/${id}`, body, token)
@@ -128,4 +136,16 @@ export async function deleteReviewAction(id: string) {
   await apiDelete(`/admin/reviews/${id}`, token)
   revalidatePath('/reviews')
   redirect('/reviews')
+}
+
+// Hide or show a review on the public site. Works for any review source.
+export async function setReviewHiddenAction(id: string, hidden: boolean): Promise<FormState> {
+  const token = await requireToken()
+  try {
+    await apiPatch(`/admin/reviews/${id}/hidden`, { hidden }, token)
+  } catch {
+    return { error: 'Could not update the review.' }
+  }
+  revalidatePath('/reviews')
+  return {}
 }

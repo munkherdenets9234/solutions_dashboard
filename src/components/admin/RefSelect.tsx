@@ -13,12 +13,14 @@ export function RefSelect({
   label,
   options,
   defaultValue,
+  disabled,
 }: {
   id: string
   name: string
   label: string
   options: RefOption[]
   defaultValue?: string
+  disabled?: boolean
 }) {
   const legacyValue = defaultValue && !options.some((o) => o.value === defaultValue) ? defaultValue : undefined
 
@@ -28,9 +30,9 @@ export function RefSelect({
         {label}
       </label>
       {options.length === 0 && !legacyValue ? (
-        <input id={id} name={name} defaultValue={defaultValue} className={inputClass} />
+        <input id={id} name={name} defaultValue={defaultValue} disabled={disabled} className={inputClass} />
       ) : (
-        <select id={id} name={name} defaultValue={defaultValue ?? ''} className={inputClass}>
+        <select id={id} name={name} defaultValue={defaultValue ?? ''} disabled={disabled} className={inputClass}>
           <option value="">—</option>
           {legacyValue ? <option value={legacyValue}>{legacyValue}</option> : null}
           {options.map((o) => (

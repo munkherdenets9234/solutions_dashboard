@@ -195,6 +195,8 @@ export interface Partner {
   lastEditedBy?: string
 }
 
+export type ReviewSource = 'website' | 'tripadvisor' | 'google' | 'other'
+
 export interface Review {
   id: string
   star: number
@@ -202,6 +204,11 @@ export interface Review {
   related_customer?: string
   related_tour?: string
   related_partner?: string
+  // Empty/absent means TripAdvisor (legacy reviews).
+  source?: ReviewSource
+  hidden?: boolean
+  google_removed?: boolean
+  google_reviewer_photo_url?: string
   created_at?: string
 }
 

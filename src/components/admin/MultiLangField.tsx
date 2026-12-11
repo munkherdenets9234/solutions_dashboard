@@ -18,6 +18,7 @@ export function MultiLangFieldBase({
   multiline,
   rows = 3,
   placeholder,
+  disabled,
 }: {
   label?: string
   values: LocaleMap
@@ -25,6 +26,7 @@ export function MultiLangFieldBase({
   multiline?: boolean
   rows?: number
   placeholder?: string
+  disabled?: boolean
 }) {
   const [active, setActive] = useState<Locale>(DEFAULT_LOCALE)
 
@@ -56,6 +58,7 @@ export function MultiLangFieldBase({
         <textarea
           rows={rows}
           placeholder={placeholder}
+          disabled={disabled}
           value={values[active] ?? ''}
           onChange={(e) => update(active, e.target.value)}
           className={textareaClass}
@@ -64,6 +67,7 @@ export function MultiLangFieldBase({
         <input
           type="text"
           placeholder={placeholder}
+          disabled={disabled}
           value={values[active] ?? ''}
           onChange={(e) => update(active, e.target.value)}
           className={inputClass}
@@ -84,6 +88,7 @@ export function MultiLangField({
   multiline,
   rows,
   placeholder,
+  disabled,
 }: {
   name: string
   label: string
@@ -91,12 +96,13 @@ export function MultiLangField({
   multiline?: boolean
   rows?: number
   placeholder?: string
+  disabled?: boolean
 }) {
   const [values, setValues] = useState<LocaleMap>(defaultValue ?? {})
 
   return (
     <div className="flex flex-col gap-1.5">
-      <MultiLangFieldBase label={label} values={values} onChange={setValues} multiline={multiline} rows={rows} placeholder={placeholder} />
+      <MultiLangFieldBase label={label} values={values} onChange={setValues} multiline={multiline} rows={rows} placeholder={placeholder} disabled={disabled} />
       <input type="hidden" name={name} value={JSON.stringify(values)} readOnly />
     </div>
   )

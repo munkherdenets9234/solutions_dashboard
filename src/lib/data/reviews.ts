@@ -3,15 +3,15 @@ import { requireToken } from '@/lib/auth/session'
 import { listCustomers } from '@/lib/data/customers'
 import { listDestinations } from '@/lib/data/destinations'
 import { listPartners } from '@/lib/data/partners'
-import { localeText, type Review } from '@/lib/types'
+import { localeText, type Review, type ReviewSource } from '@/lib/types'
 
 // Admin list/detail — full locale maps, unlike the public /reviews endpoint
 // (which resolves everything to one language via ?lang=). Also returns
 // `data: null` (not []) when there are no reviews yet — coalesce so list
 // pages can render an empty table. Supports filtering by related tour or partner.
-export async function listReviews(page: number, limit = 10, filters?: { tour?: string; partner?: string }) {
+export async function listReviews(page: number, limit = 10, filters?: { tour?: string; partner?: string; source?: ReviewSource }) {
   const token = await requireToken()
-  const res = await apiGet<Review[] | null>('/admin/reviews', { page, limit, tour: filters?.tour, partner: filters?.partner }, token)
+  const res = await apiGet<Review[] | null>('/admin/reviews', { page, limit, tour: filters?.tour, partner: filters?.partner, source: filters?.source }, token)
   return { ...res, data: res.data ?? [] }
 }
 
