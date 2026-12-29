@@ -1,4 +1,13 @@
-# admin (travel agency admin) — handover (2026-10-01)
+# admin (travel agency admin) — handover (updated 2026-10-18)
+
+## Status 2026-10-18 (read first)
+
+Taken from git state on 2026-10-18; nothing was re-run.
+
+- Branch `master`, clean. Pushing works: PR #3 (mail log and guide preview, 2026-10-07) and PR #4 (`cecfb53`, 2026-10-12, send the bearer token on admin reads) are merged. The "6 commits unpushed" and "blocked pushing" notes below are history.
+- PR #4 matters: the service now requires a token on admin reads, so the admin sends it. An older admin build against the new service shows empty lists.
+- The sibling storefront (`1. Travel agency\travel agency storefront`, has no handover of its own) merged PR #6 (booking date required, phone rule, dev errors shown). It has three uncommitted files (`[locale]/page.tsx`, `ReviewsSection.tsx`, `lib/data/reviews.ts`), apparently reviews work; not described anywhere else.
+- Cross-solution summary: `..\..\HANDOVER.md`.
 
 ## Update 2026-10-02 (latest; supersedes the "uncommitted" status above)
 
