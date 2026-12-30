@@ -19,6 +19,7 @@ export function MultiLangFieldBase({
   rows = 3,
   placeholder,
   disabled,
+  maxLength,
 }: {
   label?: string
   values: LocaleMap
@@ -27,6 +28,7 @@ export function MultiLangFieldBase({
   rows?: number
   placeholder?: string
   disabled?: boolean
+  maxLength?: number
 }) {
   const [active, setActive] = useState<Locale>(DEFAULT_LOCALE)
 
@@ -59,6 +61,8 @@ export function MultiLangFieldBase({
           rows={rows}
           placeholder={placeholder}
           disabled={disabled}
+          maxLength={maxLength}
+          aria-label={label}
           value={values[active] ?? ''}
           onChange={(e) => update(active, e.target.value)}
           className={textareaClass}
@@ -68,6 +72,8 @@ export function MultiLangFieldBase({
           type="text"
           placeholder={placeholder}
           disabled={disabled}
+          maxLength={maxLength}
+          aria-label={label}
           value={values[active] ?? ''}
           onChange={(e) => update(active, e.target.value)}
           className={inputClass}

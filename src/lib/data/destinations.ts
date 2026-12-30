@@ -6,6 +6,8 @@ import type { Destination } from '@/lib/types'
 // the public /destinations endpoint (which resolves everything to one
 // language via ?lang= and only returns active records).
 // The Go backend serializes an empty result set as `null`, not `[]`.
+export const DESTINATION_PAGE_MAX = 100 // the API resets a larger `limit` to 20
+
 export async function listDestinations(page: number, limit = 10) {
   const token = await requireToken()
   const res = await apiGet<Destination[] | null>('/admin/destinations', { page, limit }, token)

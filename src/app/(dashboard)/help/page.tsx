@@ -39,9 +39,11 @@ const GUIDE: GuideSection[] = [
           'Add a new tour, or edit an existing one.',
           'Set the name, region, duration, overview, categories, tags, and best seasons.',
           'Upload a cover photo and mark a tour as featured.',
+          'Add questions and answers that show on that tour’s page. English is required.',
+          'Filter the list by name, duration, region, or active and inactive.',
           'Delete a tour you no longer offer, from its edit page.',
         ],
-        note: 'Only active tours appear in this list.',
+        note: 'Questions shown on every tour are edited on the Translations page, under tourDetail.',
       },
       {
         name: 'Customers',
@@ -103,8 +105,9 @@ const GUIDE: GuideSection[] = [
           'Create a new post, then fill in the title, category, read time, excerpt, content, tags, and cover image.',
           'Mark a post as featured.',
           'Publish a draft from its edit page once it is ready to go live.',
+          'Filter the list by title, published or draft, or category.',
         ],
-        note: "A new post starts as a draft and won't appear on the website, or in this list, until you click Publish.",
+        note: "A new post starts as a draft and won't appear on the website until you click Publish.",
       },
       {
         name: 'Partners',
@@ -135,7 +138,7 @@ const GUIDE: GuideSection[] = [
         path: '/contact-messages',
         purpose: "Messages submitted through the website's contact form.",
         actions: [
-          'Read a message.',
+          'Click a subject to read the full message. Opening it does not change its status.',
           'Mark its status as it’s handled: New → Read → Responded.',
         ],
         note: 'This only tracks that a message was seen and answered — you still need to reply to the customer by email yourself.',

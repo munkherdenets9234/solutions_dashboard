@@ -5,7 +5,8 @@ import { redirect } from 'next/navigation'
 import { apiPost, apiPut, apiDelete, ApiError } from '@/lib/api/client'
 import { requireToken } from '@/lib/auth/session'
 import { slugify } from '@/lib/slug'
-import type { Destination, Departure, ItineraryDay, Image, LocaleMap, LocaleListMap } from '@/lib/types'
+import { cleanFaqs } from '@/lib/tour-faqs.mjs'
+import type { Destination, Departure, Faq, ItineraryDay, Image, LocaleMap, LocaleListMap } from '@/lib/types'
 
 export interface FormState {
   error?: string
@@ -48,7 +49,7 @@ function localeListField(formData: FormData, name: string): LocaleListMap {
   return out
 }
 
-function bodyFromForm(formData: FormData) {
+function bodyFromForm(formData: FormData, faqs: Faq[]) {
   const coverImageUrl = String(formData.get('cover_image_url') ?? '').trim()
 
   const departures = (jsonField<Departure[]>(formData, 'departures_json') ?? []).map((d) => ({
@@ -89,6 +90,7 @@ function bodyFromForm(formData: FormData) {
     difficulty: localeField(formData, 'difficulty'),
     departures,
     itinerary: jsonField<ItineraryDay[]>(formData, 'itinerary_json') ?? [],
+    faqs,
     cover_image: coverImageUrl ? { url: coverImageUrl } : undefined,
     prices,
     images,
@@ -100,9 +102,11 @@ export async function createDestinationAction(_prevState: FormState, formData: F
   const name = String(formData.get('name') ?? '').trim()
   const slug = slugify(name)
   if (!slug) return { error: 'Name is required to generate a slug.' }
+  const { faqs, error } = cleanFaqs(jsonField(formData, 'faqs_json'))
+  if (error !== undefined) return { error }
 
   try {
-    await apiPost<Destination>('/admin/destinations', { ...bodyFromForm(formData), slug }, token)
+    await apiPost<Destination>('/admin/destinations', { ...bodyFromForm(formData, faqs), slug }, token)
   } catch (err) {
     return { error: err instanceof ApiError ? err.message : 'Failed to create tour.' }
   }
@@ -117,9 +121,11 @@ export async function updateDestinationAction(
   formData: FormData
 ): Promise<FormState> {
   const token = await requireToken()
+  const { faqs, error } = cleanFaqs(jsonField(formData, 'faqs_json'))
+  if (error !== undefined) return { error }
 
   try {
-    await apiPut<Destination>(`/admin/destinations/${id}`, bodyFromForm(formData), token)
+    await apiPut<Destination>(`/admin/destinations/${id}`, bodyFromForm(formData, faqs), token)
   } catch (err) {
     return { error: err instanceof ApiError ? err.message : 'Failed to update tour.' }
   }

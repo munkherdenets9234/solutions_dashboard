@@ -8,4 +8,5 @@ export async function updateContactMessageStatusAction(id: string, status: strin
   const token = await requireToken()
   await apiPut(`/admin/contact-messages/${id}/status`, { status }, token)
   revalidatePath('/contact-messages')
+  revalidatePath(`/contact-messages/${id}`)
 }

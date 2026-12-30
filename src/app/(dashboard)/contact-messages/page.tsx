@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { listContactMessages } from '@/lib/data/contact-messages'
 import { updateContactMessageStatusAction } from './actions'
 import { DataTable, type Column } from '@/components/admin/DataTable'
@@ -5,13 +6,8 @@ import { StatusBadge } from '@/components/admin/StatusBadge'
 import { StatusActions } from '@/components/admin/StatusActions'
 import { ErrorNotice } from '@/components/admin/ErrorNotice'
 import { safeLoad } from '@/lib/api/safe'
+import { CONTACT_FLOW } from '@/lib/contact-messages.mjs'
 import type { ContactMessage } from '@/lib/types'
-
-const CONTACT_FLOW: Record<string, string[]> = {
-  new: ['read'],
-  read: ['responded'],
-  responded: [],
-}
 
 export default async function ContactMessagesPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   const { page: pageParam } = await searchParams
@@ -30,7 +26,14 @@ export default async function ContactMessagesPage({ searchParams }: { searchPara
         </div>
       ),
     },
-    { header: 'Subject', render: (m) => m.subject },
+    {
+      header: 'Subject',
+      render: (m) => (
+        <Link href={`/contact-messages/${m.id}`} className="font-semibold hover:underline">
+          {m.subject || '(no subject)'}
+        </Link>
+      ),
+    },
     { header: 'Message', render: (m) => <span className="line-clamp-2 text-body">{m.message}</span> },
     { header: 'Status', render: (m) => <StatusBadge status={m.status} /> },
     { header: 'Handled by', render: (m) => m.lastEditedBy ?? '—' },

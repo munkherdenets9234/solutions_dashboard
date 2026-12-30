@@ -49,6 +49,12 @@ export interface ItineraryDay {
   meals?: LocaleListMap
 }
 
+// One question and answer on a tour page. Plain text; English is required.
+export interface Faq {
+  question: LocaleMap
+  answer: LocaleMap
+}
+
 export interface Destination {
   id: string
   name: string
@@ -63,6 +69,8 @@ export interface Destination {
   inclusions?: LocaleListMap
   exclusions?: LocaleListMap
   itinerary?: ItineraryDay[]
+  // null on tours saved before the field existed.
+  faqs?: Faq[] | null
   accommodation?: LocaleMap
   meal_plan?: LocaleMap
   difficulty?: LocaleMap

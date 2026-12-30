@@ -1,18 +1,44 @@
 import Link from 'next/link'
-import { listPublishedBlogs } from '@/lib/data/blogs'
+import { BLOG_PAGE_MAX, listBlogs } from '@/lib/data/blogs'
 import { DataTable, type Column } from '@/components/admin/DataTable'
 import { StatusBadge } from '@/components/admin/StatusBadge'
 import { ErrorNotice } from '@/components/admin/ErrorNotice'
+import { ListFilterForm } from '@/components/admin/ListFilterForm'
 import { buttonClass } from '@/components/admin/form'
 import { safeLoad } from '@/lib/api/safe'
+import {
+  BLOG_STATUSES,
+  MAX_RECORDS,
+  choiceParam,
+  distinctOptions,
+  filterBlogs,
+  loadAllRecords,
+  pageParam,
+  paginate,
+  queryParam,
+} from '@/lib/list-filters.mjs'
 import { localeText, type Blog } from '@/lib/types'
 
-export default async function BlogPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
-  const { page: pageParam } = await searchParams
-  const page = Math.max(1, Number(pageParam) || 1)
-  const result = await safeLoad(() => listPublishedBlogs(page, 10))
+const PAGE_SIZE = 10
+
+export default async function BlogPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
+  const sp = await searchParams
+  const result = await safeLoad(() => loadAllRecords(listBlogs, BLOG_PAGE_MAX))
   if (!result.ok) return <ErrorNotice message={result.message} />
-  const { data, meta } = result.data
+  const { data: posts, total } = result.data
+
+  const categories = distinctOptions(posts.map((b) => b.category))
+  const filters = {
+    q: queryParam(sp.q),
+    status: choiceParam(sp.status, BLOG_STATUSES),
+    category: choiceParam(sp.category, categories),
+  }
+  const filtered = Object.values(filters).some(Boolean)
+  const { data, meta } = paginate(filterBlogs(posts, filters), pageParam(sp.page), PAGE_SIZE)
 
   const columns: Column<Blog>[] = [
     { header: 'Title', render: (b) => <span className="font-semibold">{localeText(b.title)}</span> },
@@ -37,15 +63,36 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
         <div>
           <h1 className="text-[26px] font-extrabold tracking-tight">Blog</h1>
           <p className="text-[13px] text-body mt-1">
-            Only published posts are listed here — the API has no admin view of drafts. A newly created post opens
-            straight into its edit page so you can publish it right away.
+            Drafts and published posts. A new post is a draft until you publish it from its edit page.
           </p>
+          {total > MAX_RECORDS ? (
+            <p className="text-[13px] text-body mt-1">Only the newest {MAX_RECORDS} of {total} posts are listed.</p>
+          ) : null}
         </div>
         <Link href="/blog/new" className={buttonClass}>
           + New post
         </Link>
       </div>
-      <DataTable columns={columns} rows={data} getRowKey={(b) => b.id} meta={meta} basePath="/blog" emptyMessage="No published posts yet." />
+
+      <ListFilterForm
+        basePath="/blog"
+        q={filters.q}
+        searchLabel="Search by title"
+        selects={[
+          { name: 'status', label: 'Status', allLabel: 'Published and drafts', value: filters.status, options: BLOG_STATUSES },
+          { name: 'category', label: 'Category', allLabel: 'All categories', value: filters.category, options: categories },
+        ]}
+      />
+
+      <DataTable
+        columns={columns}
+        rows={data}
+        getRowKey={(b) => b.id}
+        meta={meta}
+        basePath="/blog"
+        query={filters}
+        emptyMessage={filtered ? 'No posts match these filters.' : 'No posts yet.'}
+      />
     </div>
   )
 }

@@ -4,11 +4,13 @@ import { useActionState, useState } from 'react'
 import { LOCALES, type Destination, type LocaleMap, type LocaleListMap } from '@/lib/types'
 import type { FormState } from '@/app/(dashboard)/tours/actions'
 import { slugify } from '@/lib/slug'
+import { cleanFaqs } from '@/lib/tour-faqs.mjs'
 import { inputClass, labelClass, buttonClass, errorClass } from './form'
 import { ImageUploadField } from './ImageUploadField'
 import { GalleryUploadField, type GalleryImageInput } from './GalleryUploadField'
 import { DeparturesEditor, type DepartureInput } from './DeparturesEditor'
 import { ItineraryEditor, type ItineraryDayInput } from './ItineraryEditor'
+import { FaqEditor, type FaqInput } from './FaqEditor'
 import { PricesEditor, type PriceInput } from './PricesEditor'
 import { MultiLangField } from './MultiLangField'
 import { MultiLangRichTextEditor } from './MultiLangRichTextEditor'
@@ -39,6 +41,11 @@ export function DestinationForm({
 }) {
   const [state, formAction, pending] = useActionState(action, {})
   const [name, setName] = useState(defaultValues?.name ?? '')
+  const [faqs, setFaqs] = useState<FaqInput[]>(() =>
+    (defaultValues?.faqs ?? []).map((f, id) => ({ id, question: f.question ?? {}, answer: f.answer ?? {} })),
+  )
+  // Shown before saving: a failed save resets the form's other fields.
+  const faqError = cleanFaqs(faqs).error
 
   const departureDefaults: DepartureInput[] = (defaultValues?.departures ?? []).map((d) => ({
     start_date: d.start_date ? d.start_date.slice(0, 10) : '',
@@ -217,6 +224,8 @@ export function DestinationForm({
 
       <ItineraryEditor name="itinerary_json" defaultValue={itineraryDefaults} />
 
+      <FaqEditor name="faqs_json" rows={faqs} onChange={setFaqs} />
+
       <div className="flex items-center gap-6">
         <label className="flex items-center gap-2 text-sm font-medium text-body">
           <input type="checkbox" name="featured" defaultChecked={defaultValues?.featured} />
@@ -230,10 +239,11 @@ export function DestinationForm({
         ) : null}
       </div>
 
+      {faqError ? <p className={errorClass}>{faqError}</p> : null}
       {state.error ? <p className={errorClass}>{state.error}</p> : null}
 
       <div>
-        <button type="submit" disabled={pending} className={buttonClass}>
+        <button type="submit" disabled={pending || Boolean(faqError)} className={buttonClass}>
           {pending ? 'Saving…' : submitLabel}
         </button>
       </div>
